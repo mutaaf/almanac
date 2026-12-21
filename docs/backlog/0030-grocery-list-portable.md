@@ -77,6 +77,10 @@ Files / patterns the dev should touch. Be specific enough that the dev doesn't h
 - Schema migration: **no**.
 - Voice spec: the header reads "<week> grocery list"; section names and items pass through from the data; the footer is exactly "Made with Almanac." (no URL). On-screen confirmation is "Copied." Banned: "amazing," "exciting," "journey," "great." Ink only.
 
+## Groom note (2026-12-21)
+
+Correction: `src/pages/meals.ts` already ships a `#copy` "Copy list to clipboard" button (plain `## Section` / `- item (qty)` text, no header, no footer). This ticket REPLACES that button with the "Copy list" + "Share list" pair built on `renderGroceryText()`. It does not add a second copy control. Update any existing spec that clicks `#copy` to the new affordance in the same PR. Kept at P2.
+
 ## Implementation log
 
 (Appended by the implementation-dev agent during execution.)

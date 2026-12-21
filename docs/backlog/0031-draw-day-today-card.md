@@ -2,7 +2,7 @@
 id: 0031
 title: Draw day — when today is the day your blood is being drawn, the app should know it
 status: groomed
-priority: P2
+priority: P3
 area: today
 created: 2026-05-21
 owner: gtm-innovation
@@ -78,6 +78,10 @@ Files / patterns the dev should touch. Be specific enough that the dev doesn't h
 - Egress allow-list change: **no**.
 - Schema migration: **yes only if a dedicated store is chosen** — bump the Dexie version with a new block, add a migration test. Prefer an additive field on an existing record to avoid the bump if the schema allows it.
 - Voice spec: the card reads "Today is your draw day. Fasting markers read truest before food and coffee — hold breakfast until after. Drink water; it makes the draw easier. When the results are in, they go here." Declarative, no exclamation, no alarm. Banned: "amazing," "exciting," "journey," "great." Ink and ink-soft only.
+
+## Groom note (2026-12-21)
+
+Demoted P2 → P3. Most of this ticket's day-of value shipped in 0051 (the pre-draw primer fires within 48 hours of the computed retest date, with per-marker fasting/prep notes) and 0054 (the retest date on the user's own calendar). What remains unique here is the user-entered *booked* draw date, which would sharpen 0051's timing. That's a refinement, not a new reason to open the app. Before anyone picks this up, re-scope it to "let the user set the booked date; 0051 and 0054 read it in place of the computed date" and drop the separate draw-day card.
 
 ## Implementation log
 

@@ -1,7 +1,7 @@
 ---
 id: 0057
 title: The supplement snapshot — capture what you're already taking so the plan can name synergies and flag timing conflicts
-status: proposed
+status: groomed
 priority: P1
 area: onboarding
 created: 2026-05-23
@@ -39,13 +39,14 @@ Each box maps 1:1 to a Playwright test scenario.
 - [ ] The field is capped at 500 characters and is optional — an empty value saves cleanly and is treated as "none stated." Asserted by saving an empty value (no error) and by confirming input beyond the cap is rejected or truncated per the documented rule.
 - [ ] `formatProfile()` (in `src/claude.ts`) includes a labeled `# Supplements you already take` block carrying the verbatim field text ONLY when the field is non-empty. Asserted by composing a plan with a non-empty supplements value, intercepting the plan-compose call, and confirming the prompt body contains the block and the verbatim text.
 - [ ] When the supplements field is empty, `formatProfile()` output is byte-for-byte identical to the pre-0057 output — no empty block, no trailing whitespace, no orphan heading. Asserted by composing with an empty supplements value and confirming the prompt body contains no supplements heading.
-- [ ] The supplements value is included in the readable Markdown export (0027) as part of the profile section, when 0027 has shipped. Asserted (or noted N/A with a one-line reason if 0027 has not shipped) by exporting and confirming the supplements text appears under the profile section.
+- [ ] The supplements value is included in the readable Markdown export (0027, shipped — `src/export/markdown.ts`) as a "Supplements you already take" line in the profile section, and omitted entirely when empty. Asserted by exporting with and without a value and confirming the line's presence/absence.
+- [ ] The JSON backup round-trips the field: export with a supplements value, wipe, import, and the Settings field shows the same text. Asserted end-to-end.
 - [ ] The Anthropic key NEVER appears in the supplements field, in `formatProfile()`'s supplements block, or in any intermediate string — and the field cannot be used to exfiltrate the key (the field is plain text echoed verbatim; assert the key is not present even when a sentinel key is seeded). Asserted by seeding a sentinel key and a supplements value and confirming the key appears nowhere in the field render or the prompt body.
 - [ ] The supplements text is local-only: it lives on the singleton `Profile` in IndexedDB, is sent only as part of the existing plan-compose call to `api.anthropic.com`, and introduces no new egress. Asserted by Privacy E2E (`tests/e2e/privacy.spec.ts`) confirming no new hostnames after onboarding-with-supplements and a compose.
 - [ ] Renders on both **chromium and mobile-webkit**: the textarea wraps cleanly at the 390 px viewport, does not push the key field off-screen on onboarding, and respects `min-width: 0` for any adjacent grid children. Asserted on both projects.
-- [ ] Schema migration: **yes** — Dexie bumps to v9 with a new additive `.version(9).stores({...})` block (the field is optional on `Profile`, so an existing v8 profile loads with `supplements === undefined` and simply shows an empty field). Migration test asserts a prior-version export imports with no profile-field loss and the supplements field empty.
+- [ ] Schema migration: **no**. `supplements` is a non-indexed optional property on the `profile` singleton; Dexie stores it without a `.stores()` change, so there is no version bump. Asserted instead by importing a pre-0057 backup (no `supplements` key) and confirming every other profile field survives and the supplements field renders empty.
 - [ ] The existing onboarding and settings flows — every other profile field, the key field, export/import, the consent gate — are unchanged in behavior; the supplements field is purely additive. Asserted by running the existing onboarding and settings flows and confirming they are unchanged.
-- [ ] New `tests/e2e/supplement-snapshot.spec.ts` covers: the field renders on onboarding AND settings, it persists across reload, the 500-char cap, inclusion in `formatProfile()` when non-empty, exact-byte exclusion when empty, inclusion in the 0027 export (or N/A), the key never appears (sentinel), zero new egress, the migration, the existing flows unchanged, mobile rendering.
+- [ ] New `tests/e2e/supplement-snapshot.spec.ts` covers: the field renders on onboarding AND settings, it persists across reload, the 500-char cap, inclusion in `formatProfile()` when non-empty, exact-byte exclusion when empty, inclusion in the 0027 Markdown export, JSON backup round-trip, pre-0057 backup import, the key never appears (sentinel), zero new egress, the existing flows unchanged, mobile rendering.
 
 ## Out of scope
 
@@ -63,19 +64,20 @@ Explicit anti-goals. The dev agent will not do these even if they seem related.
 Files / patterns the dev should touch. Be specific enough that the dev doesn't have to re-discover the architecture.
 
 - `src/types.ts` — add an optional `supplements?: string` field to `Profile`, documented as free-form intake (≤500 chars), distinct from `conditions`. Additive; an existing profile loads with `supplements === undefined`.
-- `src/db.ts` — bump Dexie to `version(9)` with a NEW additive `.version(9).stores({...})` block per the AGENTS.md schema rule (never edit the existing v8 block). The field is optional on the `profile` singleton; no data migration is required (read-side optional). Add a migration test confirming a v8 profile loads.
-- `src/claude.ts` — in `formatProfile()`, add a `# Supplements you already take` block AFTER the conditions/diet blocks, gated on a non-empty `p.supplements` (use the same `.filter(Boolean)` join idiom already used so the block is absent when empty and the output is byte-identical to pre-0057). Do NOT touch the adopt-referral block ordering — append supplements before/independent of it per the documented placement.
+- `src/db.ts` — **no change**. Only indexed fields appear in `.stores()`; an optional non-indexed property needs no version bump (bumping anyway would add a no-op migration and churn). `exportAll`/`importAll` already carry the whole profile object.
+- `src/claude.ts` — in `formatProfile()`, append a `# Supplements you already take` block after `base` and BEFORE the adopt-referral block, using the same conditional-concatenation pattern the referral block uses (`` supp ? `${base}\n\n${supp}` : base ``). Do NOT add it inside the `base` array: that array is `.filter(Boolean)`-joined, which also strips its `""` spacer lines, so adding entries there is easy to get subtly wrong. Empty field → output byte-identical to today.
 - `src/pages/onboarding.ts` — add the supplements textarea to the profile form, distinct from conditions, with the documented hint. Wire it into the existing profile-save path (no new save mechanism).
 - `src/pages/settings.ts` — add the same supplements textarea to the profile-edit form, pre-filled from the saved value, saved through the existing settings save path.
 - `src/pages/labs.ts` / `src/main.ts` — read-only; no new route.
 - `src/styles.css` — reuse the existing form-field / textarea idioms (the conditions and goals textareas are the template). No new colors; ink and ink-soft. Grid children `min-width: 0`.
-- `src/share/markdown-export.ts` (or wherever 0027's export lives, if shipped) — include `supplements` in the profile section of the export. If 0027 has not shipped, note N/A in the spec; 0027's own ticket should pick the field up when it ships.
+- `src/export/markdown.ts` — include `supplements` in the profile section, omitted when empty.
 - `tests/helpers/flows.ts` — extend `onboard()` to optionally accept a `supplements` value (default empty so existing callers are unaffected), so specs can drive an onboard-with-supplements without re-creating the form clicks.
 - `tests/e2e/supplement-snapshot.spec.ts` (new) — every acceptance bullet maps to a `test()`. The `formatProfile()` inclusion test composes a plan with a non-empty supplements value and asserts the prompt body via the existing plan-compose mock accessor; the byte-identical test composes with an empty value and asserts the supplements heading is absent.
 - `tests/e2e/privacy.spec.ts` — extend with an onboard-with-supplements + compose, confirming zero off-allow-list egress.
 - New deps: **no**.
 - Egress allow-list change: **no**.
-- Schema migration: **yes** — Dexie v9, additive `Profile.supplements?`.
+- Schema migration: **no** — non-indexed optional field on an existing singleton.
+- Groom 2026-12-21: proposed → groomed, P1 kept. Removed the Dexie v9 bump (not needed for a non-indexed field), made the Markdown-export inclusion mandatory now that 0027 has shipped, and pinned the `formatProfile()` placement. One textarea that stops the plan recommending what the user already takes is the cheapest plan-quality win on the board.
 - Voice spec: the field label reads "Supplements you already take"; the hint reads "List them the way you'd say them — name, dose, timing. Optional." Declarative, no exclamation. Banned: "amazing," "exciting," "journey," "great." Ink and ink-soft only.
 
 ## Implementation log

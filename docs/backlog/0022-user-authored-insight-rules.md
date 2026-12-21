@@ -2,7 +2,7 @@
 id: 0022
 title: User-authored insight rules with citations — extend the engine the same way 0002 extended the markers
 status: groomed
-priority: P2
+priority: P3
 area: plan
 created: 2026-05-19
 owner: gtm-innovation
@@ -86,6 +86,10 @@ Files / patterns the dev should touch. Be specific enough that the dev doesn't h
 - Egress allow-list change: **no**. Citations are rendered as anchors; they do not auto-fetch.
 - New deps: **no**. UUID generation uses `crypto.randomUUID()` (universally available).
 - Voice spec: the form labels are restrained ("Title," "Category," "Clauses," "When all/any clause fires," "Detail," "Priority," "Citation"). The slideover footer reads "User-authored. Cited:" followed by the citation. The list-row priority pill re-uses existing `.priority-high` / `.priority-medium` / `.priority-low` tokens. Banned: "amazing," "exciting," "journey," "great." No exclamation marks anywhere in the form copy.
+
+## Groom note (2026-12-21)
+
+Demoted P2 → P3. A rule editor with an AND/OR expression builder is the largest UI surface on the backlog, and it serves the narrowest slice of the persona: the user who disagrees with a curated threshold in writing. The ticket can't be faulted on moat, but per unit of work the insight engine is better deepened by shipping curated rules and the "ruled out" surface (0039) first. Re-groom before picking it up.
 
 ## Implementation log
 

@@ -2,7 +2,7 @@
 id: 0056
 title: What you kept and changed — a side-by-side diff of your friend's protocol against the one you composed, to share back
 status: groomed
-priority: P1
+priority: P2
 area: growth
 created: 2026-05-22
 owner: gtm-innovation
@@ -82,6 +82,10 @@ Files / patterns the dev should touch. Be specific enough that the dev doesn't h
 - Egress allow-list change: **no**.
 - Schema migration: **yes** — Dexie next version, additive `Profile.adoptOrigin?`.
 - Voice spec: the section eyebrow reads "What you kept and changed"; the three lists are labeled "Kept", "Dropped", "Added". The share-back action reads "Share back". The message reads "I adopted your protocol — here's what stuck for me, and what was different:". Declarative, no exclamation, no naming the friend. Banned: "amazing," "exciting," "journey," "great." Ink and ink-soft, oxblood reserved.
+
+## Groom note (2026-12-21)
+
+Demoted P1 → P2. The spec is sound, but its audience is narrow and gets narrower the earlier it ships: only users who arrive through adopt-and-adapt (0020) AND compose after this lands ever see it, because every existing adopter's seed was already cleared at their first compose — there is no `adoptOrigin` to diff. It also needs a new retained profile field purely to render one section. Against the open P1s — a privacy defect in the backup file (0060), the daily-check-in repair (0058), plan quality from the supplement field (0057), and the BYOK cost objection (0037) — it reaches far fewer users per unit of work. Revisit after the household acquisition tickets (0030, 0063) show whether the referral graph is getting wider.
 
 ## Implementation log
 
