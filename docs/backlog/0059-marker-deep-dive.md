@@ -1,7 +1,7 @@
 ---
 id: 0059
 title: The marker deep-dive — tap any marker for its one-screen reference, your trend, and the plan actions targeting it
-status: proposed
+status: groomed
 priority: P2
 area: progress
 created: 2026-05-23
@@ -83,6 +83,10 @@ Files / patterns the dev should touch. Be specific enough that the dev doesn't h
 - Egress allow-list change: **no**.
 - Schema migration: **no** (marker content is code; the panel reads existing stores).
 - Voice spec: the panel headers read plainly — the marker name, "Functional optimum", "Lab range", "Your trend", "In your plan". The empty-action note reads "No plan action targets this marker yet." Declarative, no exclamation. Banned: "amazing," "exciting," "journey," "great." Ink and ink-soft; oxblood for the functional-range band only.
+
+## Groom note (2026-12-21)
+
+Proposed → groomed at P2. The acceptance criteria are already test-shaped, and the data it needs (`MARKERS[].description`, the panels' series, `markerKeys` on plan items) all exists. The dev picks ONE affordance (sub-route `#/progress/marker/:key` is preferred: it gets back-button behavior for free and survives a reload) and documents it. Descope `whatRaisesIt`/`whatLowersIt` — render the existing `description` only. Stays P2 because it deepens use for residents rather than moving acquisition or the daily loop.
 
 ## Implementation log
 

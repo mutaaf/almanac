@@ -1,7 +1,7 @@
 ---
 id: 0045
 title: The record — one dated spine of every draw and every plan, paged back through like a journal
-status: groomed
+status: rejected
 priority: P2
 area: progress
 created: 2026-05-21
@@ -83,6 +83,10 @@ Files / patterns the dev should touch. Be specific enough that the dev doesn't h
 - Egress allow-list change: **no**.
 - Schema migration: **no**.
 - Voice spec: panel row "Drew labs at <lab> — <N> markers" (+ headline when present); plan row "Composed a plan — <summary>"; milestone row "<Seven|Thirty|One hundred> days kept." Empty state "Your record is empty — draw a panel or compose a plan to begin it." Declarative, no exclamation. Banned: "amazing," "exciting," "journey," "great." Ink and ink-soft only.
+
+## Rejected (2026-12-21)
+
+Rejected at groom. The record is a braid of three surfaces that have not shipped — 0041 (milestones), 0042 (plan history), and the 0032 movement headline on a per-event basis — so it cannot ship on its own without re-implementing those, which violates the one-ticket-one-shippable rule. Its user-visible job (scroll back through what happened) is substantially covered by the hundred-day surface (0021), side-by-side draw comparison (0009), the readable Markdown export (0027), and, once shipped, 0042 and 0053. If those land and a single chronological column is still missing, write a fresh ticket against the shipped primitives.
 
 ## Implementation log
 
